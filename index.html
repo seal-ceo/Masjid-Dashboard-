@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Masjid Prayer Time Dashboard — Digital Kiosk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;700;800&family=Noto+Sans+Malayalam:wght@500;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="kiosk-stage" class="kiosk-stage">
+    <main id="dashboard-root" class="dashboard-root">
+      <!-- Subtle decorative Islamic geometric backdrop -->
+      <div class="bg-pattern" aria-hidden="true"></div>
+
+      <!-- 1. TOP HEADER -->
+      <header class="top-header">
+        <!-- Top-Right Masjid Identity & Live Status -->
+        <div class="header-identity-bar">
+          <div class="identity-left">
+            <span class="kiosk-dot" aria-hidden="true"></span>
+            <span id="demo-mode-pill" class="demo-pill hidden">DEMO MODE • CLICK TO EXIT</span>
+          </div>
+          <button id="masjid-trigger-btn" class="masjid-identity-btn" type="button" title="Click or press 'S' for Admin Settings">
+            <div class="masjid-name-row">
+              <span id="masjid-name-display" class="masjid-name">MASJID AHLUL ISLAM</span>
+              <span id="location-status-badge" class="status-badge">LIVE</span>
+            </div>
+            <div id="location-city-display" class="masjid-location">VALIYORA, KERALA</div>
+          </button>
+        </div>
+
+        <!-- Clock (Left/Center) + Weather Widget (Right) -->
+        <div class="header-main-row">
+          <div class="clock-block" aria-live="off">
+            <div id="clock-hm" class="clock-hm">12:00</div>
+            <div class="clock-meta">
+              <span id="clock-ss" class="clock-ss">00</span>
+              <span id="clock-ampm" class="clock-ampm">AM</span>
+            </div>
+          </div>
+
+          <div id="weather-widget" class="weather-card" title="Live weather synchronized via Open-Meteo">
+            <div id="weather-sky-icon" class="weather-icon-wrap" aria-hidden="true">
+              <!-- Night Icon: Crescent Moon + Twinkling Stars -->
+              <svg class="sky-svg sky-night" viewBox="0 0 80 64" fill="none">
+                <g class="twinkle-stars">
+                  <circle class="star s1" cx="16" cy="14" r="1.8" fill="#FFD700" />
+                  <circle class="star s2" cx="62" cy="12" r="2.2" fill="#FFF8D6" />
+                  <circle class="star s3" cx="68" cy="30" r="1.4" fill="#90E0EF" />
+                  <circle class="star s4" cx="22" cy="48" r="1.5" fill="#FFF8D6" />
+                  <path class="star s5" d="M53 20 L54.2 22.8 L57 24 L54.2 25.2 L53 28 L51.8 25.2 L49 24 L51.8 22.8 Z" fill="#FFD700" />
+                </g>
+                <path class="moon-crescent" d="M43 13 C33.5 14.5 27 23 28.5 33 C30 42.5 39 49 48.5 47.5 C41.5 46 36.5 39.5 36.5 31.5 C36.5 23.5 41 16.5 47.5 13.8 C46 13.2 44.5 12.8 43 13 Z" fill="#FFD700" stroke="#FFE875" stroke-width="1" />
+              </svg>
+              <!-- Day Icon: Bright Sun + Drifting Clouds -->
+              <svg class="sky-svg sky-day" viewBox="0 0 80 64" fill="none">
+                <g class="sun-group">
+                  <circle cx="34" cy="26" r="11" fill="#FFD700" />
+                  <g class="sun-rays" stroke="#FFD700" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="34" y1="8" x2="34" y2="12" />
+                    <line x1="34" y1="40" x2="34" y2="44" />
+                    <line x1="16" y1="26" x2="20" y2="26" />
+                    <line x1="48" y1="26" x2="52" y2="26" />
+                    <line x1="21.3" y1="13.3" x2="24.1" y2="16.1" />
+                    <line x1="43.9" y1="35.9" x2="46.7" y2="38.7" />
+                    <line x1="46.7" y1="13.3" x2="43.9" y2="16.1" />
+                    <line x1="24.1" y1="35.9" x2="21.3" y2="38.7" />
+                  </g>
+                </g>
+                <path class="cloud-shape" d="M27 48 H57 C61.4 48 65 44.6 65 40.3 C65 36.4 62 33.2 58.2 32.7 C57.2 27.2 52.3 23 46.5 23 C40.5 23 35.6 27.3 34.7 33 C34.1 32.8 33.4 32.7 32.7 32.7 C28.1 32.7 24.4 36.1 24.4 40.3 C24.4 44.6 25.3 48 27 48 Z" fill="rgba(224, 242, 254, 0.92)" />
+              </svg>
+            </div>
+            <div class="weather-info">
+              <div id="weather-temp" class="weather-temp">28°C</div>
+              <div id="weather-cond" class="weather-cond">Clear</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. DATE STRIP -->
+      <section class="date-strip" aria-label="Calendar Dates">
+        <div class="date-item date-weekday">
+          <span id="date-weekday-text" class="bilingual-text">FRIDAY</span>
+        </div>
+        <div class="date-divider"></div>
+        <div class="date-item date-hijri">
+          <span id="date-hijri-text" class="bilingual-text">01 JUMADA AL-THANI 1448 AH</span>
+        </div>
+        <div class="date-divider"></div>
+        <div class="date-item date-gregorian">
+          <span id="date-gregorian-text">11 DEC 2026</span>
+        </div>
+      </section>
+
+      <!-- 3 & 4. MAIN PRAYER TABLE (WITH BILINGUAL ALTERNATOR) -->
+      <section class="prayer-section" aria-label="Daily Prayer Times">
+        <div class="prayer-table-header">
+          <div id="col-prayer-label" class="col-label col-name bilingual-text">الصلاة / PRAYER</div>
+          <div id="col-adhan-label" class="col-label col-time bilingual-text">الأذان / ADHAN</div>
+          <div id="col-iqamah-label" class="col-label col-time bilingual-text">الإقامة / IQAMAH</div>
+        </div>
+
+        <div id="prayer-rows-container" class="prayer-rows">
+          <div class="prayer-row" data-prayer="fajr">
+            <div class="prayer-name-cell">
+              <span class="prayer-name-primary bilingual-text" data-prayer-name="fajr">الفجر</span>
+              <span class="prayer-name-sub" data-prayer-sub="fajr">FAJR</span>
+            </div>
+            <div class="prayer-time-cell adhan-time" data-adhan="fajr">05:12 AM</div>
+            <div class="prayer-time-cell iqamah-time" data-iqamah="fajr">05:37 AM</div>
+          </div>
+
+          <div class="prayer-row" data-prayer="dhuhr">
+            <div class="prayer-name-cell">
+              <span class="prayer-name-primary bilingual-text" data-prayer-name="dhuhr">الظهر</span>
+              <span class="prayer-name-sub" data-prayer-sub="dhuhr">DHUHR</span>
+            </div>
+            <div class="prayer-time-cell adhan-time" data-adhan="dhuhr">12:20 PM</div>
+            <div class="prayer-time-cell iqamah-time" data-iqamah="dhuhr">12:35 PM</div>
+          </div>
+
+          <div class="prayer-row" data-prayer="asr">
+            <div class="prayer-name-cell">
+              <span class="prayer-name-primary bilingual-text" data-prayer-name="asr">العصر</span>
+              <span class="prayer-name-sub" data-prayer-sub="asr">ASR</span>
+            </div>
+            <div class="prayer-time-cell adhan-time" data-adhan="asr">03:42 PM</div>
+            <div class="prayer-time-cell iqamah-time" data-iqamah="asr">03:57 PM</div>
+          </div>
+
+          <div class="prayer-row" data-prayer="maghrib">
+            <div class="prayer-name-cell">
+              <span class="prayer-name-primary bilingual-text" data-prayer-name="maghrib">المغرب</span>
+              <span class="prayer-name-sub" data-prayer-sub="maghrib">MAGHRIB</span>
+            </div>
+            <div class="prayer-time-cell adhan-time" data-adhan="maghrib">06:08 PM</div>
+            <div class="prayer-time-cell iqamah-time" data-iqamah="maghrib">06:15 PM</div>
+          </div>
+
+          <div class="prayer-row" data-prayer="isha">
+            <div class="prayer-name-cell">
+              <span class="prayer-name-primary bilingual-text" data-prayer-name="isha">العشاء</span>
+              <span class="prayer-name-sub" data-prayer-sub="isha">ISHA</span>
+            </div>
+            <div class="prayer-time-cell adhan-time" data-adhan="isha">07:22 PM</div>
+            <div class="prayer-time-cell iqamah-time" data-iqamah="isha">07:37 PM</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FOOTER CARDS (3-COLUMN GRID) -->
+      <section class="footer-grid" aria-label="Sun and Jumuah Times">
+        <!-- Left Card: Sunrise -->
+        <div class="footer-card footer-sunrise">
+          <div id="label-sunrise" class="footer-card-label bilingual-text">الطلوع • SUNRISE</div>
+          <div id="time-sunrise" class="footer-card-time">06:32 AM</div>
+        </div>
+
+        <!-- Center Card: Masjid Badge & App Info -->
+        <div class="footer-card footer-center-badge">
+          <div class="masjid-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 6 L34 12 M32 6 C29 10 29 13 32 15 C35 13 35 10 32 6 Z" stroke="#FFD700" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 34 C16 22 24 16 32 14 C40 16 48 22 48 34 Z" fill="rgba(255,215,0,0.12)" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M10 34 H54 V54 H10 Z" fill="rgba(17,34,64,0.9)" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M26 54 V43 C26 39.5 38 39.5 38 43 V54" stroke="#FFD700" stroke-width="2"/>
+              <rect x="6" y="24" width="4" height="30" rx="1" stroke="#38BDF8" stroke-width="1.6"/>
+              <rect x="54" y="24" width="4" height="30" rx="1" stroke="#38BDF8" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div id="masjid-id-badge" class="masjid-id-text">ID: MAI-VLY-01</div>
+          <div class="app-version-text">KIOSK v2.4.0</div>
+        </div>
+
+        <!-- Right Column: Ishraq (Top) & Jumu'ah (Bottom) -->
+        <div class="footer-right-stack">
+          <div class="footer-card footer-mini">
+            <div id="label-ishraq" class="footer-card-label bilingual-text">الإشراق • ISHRAQ</div>
+            <div id="time-ishraq" class="footer-card-time-sm">06:47 AM</div>
+          </div>
+          <div class="footer-card footer-mini">
+            <div id="label-jumuah" class="footer-card-label bilingual-text">الجمعة • JUMU'AH</div>
+            <div id="time-jumuah" class="footer-card-time-sm">12:45 PM</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM ANNOUNCEMENT MARQUEE TICKER -->
+      <footer class="ticker-bar" aria-label="Masjid Announcements">
+        <div class="ticker-badge">INFO</div>
+        <div class="ticker-viewport">
+          <div id="ticker-track" class="ticker-track">
+            <span id="ticker-text-1" class="ticker-item"></span>
+            <span class="ticker-sep" aria-hidden="true">✦</span>
+            <span id="ticker-text-2" class="ticker-item"></span>
+          </div>
+        </div>
+      </footer>
+
+      <!-- IQAMAH COUNTDOWN ROTATED YELLOW DIAMOND (RIGHT EDGE) -->
+      <div id="iqamah-countdown-badge" class="iqamah-diamond-wrap hidden" aria-live="polite">
+        <div class="iqamah-diamond">
+          <div class="iqamah-diamond-content">
+            <div id="iqamah-badge-prayer" class="iqamah-badge-prayer">FAJR</div>
+            <div id="iqamah-badge-value" class="iqamah-badge-value">27</div>
+            <div id="iqamah-badge-unit" class="iqamah-badge-unit">MINS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE OVERLAY 1: ADHAN ALERT -->
+      <div id="overlay-adhan" class="state-overlay overlay-adhan hidden" role="dialog" aria-label="Adhan Alert">
+        <div class="adhan-content">
+          <div class="minaret-stage">
+            <div class="sound-wave wave-1"></div>
+            <div class="sound-wave wave-2"></div>
+            <div class="sound-wave wave-3"></div>
+            <svg class="minaret-svg" viewBox="0 0 120 180" fill="none">
+              <path d="M60 12 C54 19 54 25 60 29 C66 25 66 19 60 12 Z" stroke="#FFFFFF" stroke-width="2.5"/>
+              <line x1="60" y1="6" x2="60" y2="12" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M46 54 C46 38 52 31 60 29 C68 31 74 38 74 54 Z" stroke="#FFFFFF" stroke-width="2.8" fill="rgba(255,255,255,0.06)"/>
+              <rect x="40" y="54" width="40" height="8" rx="2" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M44 62 V88 H76 V62" stroke="#FFFFFF" stroke-width="2.5"/>
+              <rect x="36" y="88" width="48" height="8" rx="2" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M41 96 L36 164 H84 L79 96" stroke="#FFFFFF" stroke-width="2.8"/>
+              <path d="M54 164 V140 C54 134 66 134 66 140 V164" stroke="#FFD700" stroke-width="2.4"/>
+              <line x1="24" y1="164" x2="96" y2="164" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div id="adhan-ar-text" class="adhan-title-ar">وقت أذان صلاة الفجر</div>
+          <div id="adhan-ml-text" class="adhan-title-ml">സുബഹി ബാങ്കിന്റെ സമയം</div>
+          <div id="adhan-sub-text" class="adhan-sub-en">ADHAN IN PROGRESS</div>
+        </div>
+        <div class="adhan-progress-track">
+          <div id="adhan-progress-fill" class="adhan-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- STATE OVERLAY 3: SAF ROW ALIGNMENT (20s AT IQAMAH) -->
+      <div id="overlay-saf" class="state-overlay overlay-saf hidden" role="dialog" aria-label="Saf Row Alignment">
+        <div class="saf-content">
+          <div id="saf-header-text" class="saf-header">സുബഹി നമസ്കാരം | صلاة الفجر</div>
+
+          <div class="saf-illustration">
+            <svg viewBox="0 0 280 220" fill="none">
+              <!-- Upward Alignment Arrows -->
+              <g class="saf-arrows" stroke="#00E676" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="65" y1="54" x2="65" y2="16" />
+                <polyline points="53,28 65,14 77,28" />
+                <line x1="140" y1="48" x2="140" y2="10" />
+                <polyline points="128,22 140,8 152,22" />
+                <line x1="215" y1="54" x2="215" y2="16" />
+                <polyline points="203,28 215,14 227,28" />
+              </g>
+
+              <!-- Glowing Green Saf Line -->
+              <line x1="16" y1="68" x2="264" y2="68" stroke="#00E676" stroke-width="5" stroke-linecap="round" class="saf-glow-line" />
+
+              <!-- Left Footprint -->
+              <g transform="translate(82, 80)">
+                <path d="M22 4 C34 4 40 16 38 34 C36 52 34 62 34 72 C34 86 28 96 18 96 C8 96 4 86 6 72 C8 58 4 42 4 26 C4 12 10 4 22 4 Z" fill="rgba(0, 230, 118, 0.14)" stroke="#FFFFFF" stroke-width="3"/>
+                <circle cx="11" cy="14" r="3" fill="#00E676"/>
+                <circle cx="19" cy="11" r="3.2" fill="#00E676"/>
+                <circle cx="27" cy="13" r="2.8" fill="#00E676"/>
+              </g>
+
+              <!-- Right Footprint -->
+              <g transform="translate(154, 80)">
+                <path d="M20 4 C32 4 38 12 38 26 C38 42 34 58 36 72 C38 86 34 96 24 96 C14 96 8 86 8 72 C8 62 6 52 4 34 C2 16 8 4 20 4 Z" fill="rgba(0, 230, 118, 0.14)" stroke="#FFFFFF" stroke-width="3"/>
+                <circle cx="15" cy="13" r="2.8" fill="#00E676"/>
+                <circle cx="23" cy="11" r="3.2" fill="#00E676"/>
+                <circle cx="31" cy="14" r="3" fill="#00E676"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="saf-message-ml">
+            സ്വഫുകൾ നേരെയാക്കുക. സ്വഫുകളുടെ ക്രമീകരണം നമസ്കാരത്തിന്റെ പൂർത്തീകരണത്തിന്റെ ഭാഗമാണ്
+          </div>
+          <div class="saf-message-sub">ALIGN YOUR ROWS • STRAIGHTEN THE SAF</div>
+          <div id="saf-countdown-pill" class="saf-timer-pill">20s</div>
+        </div>
+      </div>
+
+      <!-- STATE OVERLAY 4: PRAYER-IN-PROGRESS SCREENSAVER (15% BRIGHTNESS) -->
+      <div id="overlay-screensaver" class="state-overlay overlay-screensaver hidden" role="dialog" aria-label="Prayer in Progress Screensaver">
+        <div id="screensaver-floater" class="screensaver-floater">
+          <div id="screensaver-title" class="screensaver-title">സുബഹി നമസ്കാരം | صلاة الفجر</div>
+          <div class="screensaver-sub">PRAYER IN PROGRESS</div>
+        </div>
+        <div class="screensaver-progress-track">
+          <div id="screensaver-progress-fill" class="screensaver-progress-fill"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ADMIN / SETTINGS DRAWER (Pressed 'S' or clicked Masjid Name) -->
+    <aside id="settings-drawer" class="settings-drawer hidden" role="dialog" aria-modal="true" aria-label="Masjid Kiosk Admin Settings">
+      <div class="settings-panel">
+        <div class="settings-header">
+          <div>
+            <h2>Masjid Dashboard Settings</h2>
+            <p class="settings-subtitle">Press <kbd>S</kbd> or <kbd>Esc</kbd> to toggle • Changes save automatically</p>
+          </div>
+          <button id="close-settings-btn" class="btn-icon" type="button" aria-label="Close Settings">✕</button>
+        </div>
+
+        <nav class="settings-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tab-location" type="button">Location &amp; Weather</button>
+          <button class="tab-btn" data-tab="tab-prayers" type="button">Prayers &amp; Audio</button>
+          <button class="tab-btn" data-tab="tab-demo" type="button">Demo / State Tester</button>
+          <button class="tab-btn" data-tab="tab-kiosk" type="button">Windows Kiosk</button>
+        </nav>
+
+        <div class="settings-body">
+          <!-- TAB 1: LOCATION & WEATHER -->
+          <div id="tab-location" class="tab-pane active">
+            <div class="form-section">
+              <h3>Masjid Identity</h3>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Masjid Name</span>
+                  <input id="cfg-masjid-name" type="text" placeholder="MASJID AHLUL ISLAM" />
+                </label>
+                <label class="field">
+                  <span>Masjid ID Badge</span>
+                  <input id="cfg-masjid-id" type="text" placeholder="MAI-VLY-01" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Displayed City / Location</span>
+                <input id="cfg-city-label" type="text" placeholder="VALIYORA, KERALA" />
+              </label>
+            </div>
+
+            <div class="form-section">
+              <h3>Automatic GPS / IP Detection &amp; Presets</h3>
+              <div class="btn-row">
+                <button id="btn-detect-gps" class="btn-primary" type="button">Detect Live GPS / IP</button>
+                <button id="btn-detect-ip" class="btn-secondary" type="button">IP Geolocation Only</button>
+              </div>
+              <div id="geo-feedback" class="feedback-line"></div>
+
+              <label class="field">
+                <span>Quick City Presets</span>
+                <select id="cfg-city-preset">
+                  <option value="">-- Select Preset City --</option>
+                </select>
+              </label>
+
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Latitude</span>
+                  <input id="cfg-latitude" type="number" step="0.0001" />
+                </label>
+                <label class="field">
+                  <span>Longitude</span>
+                  <input id="cfg-longitude" type="number" step="0.0001" />
+                </label>
+                <label class="field">
+                  <span>Timezone</span>
+                  <input id="cfg-timezone" type="text" placeholder="auto or Asia/Kolkata" />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Hijri Calendar &amp; Live Weather Sync</h3>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Moon-Sighting Hijri Offset</span>
+                  <select id="cfg-hijri-offset">
+                    <option value="-2">-2 Days</option>
+                    <option value="-1">-1 Day</option>
+                    <option value="0">0 Days (Umm al-Qura Default)</option>
+                    <option value="1">+1 Day</option>
+                    <option value="2">+2 Days</option>
+                  </select>
+                </label>
+                <div class="field toggle-field">
+                  <span>Open-Meteo Weather Sync (15 min)</span>
+                  <label class="switch">
+                    <input id="cfg-weather-enabled" type="checkbox" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <button id="btn-refresh-weather" class="btn-secondary" type="button">Sync Live Weather Now</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: PRAYER TIMES & AUDIO -->
+          <div id="tab-prayers" class="tab-pane">
+            <div class="form-section">
+              <h3>Astronomical Calculation Rules</h3>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Calculation Method</span>
+                  <select id="cfg-method">
+                    <option value="KERALA_MWL">Kerala / MWL (18° / 17°)</option>
+                    <option value="UMM_AL_QURA">Umm al-Qura, Makkah (18.5° / 90m)</option>
+                    <option value="KARACHI">Karachi (18° / 18°)</option>
+                    <option value="ISNA">ISNA (15° / 15°)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Asr Juristic School</span>
+                  <select id="cfg-asr-school">
+                    <option value="SHAFII">Shafi'i / Standard (1x Shadow)</option>
+                    <option value="HANAFI">Hanafi (2x Shadow)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Iqamah Offsets (mins) &amp; Manual Time Overrides</h3>
+              <p class="help-text">Leave manual time blank to use automatic astronomical calculation.</p>
+              <div class="override-table">
+                <div class="override-head">
+                  <span>Prayer</span>
+                  <span>Iqamah +Min</span>
+                  <span>Manual Adhan</span>
+                  <span>Manual Iqamah</span>
+                </div>
+                <div id="override-rows-container"></div>
+              </div>
+              <div class="form-grid-3 mt-sm">
+                <label class="field">
+                  <span>Jumu'ah Time</span>
+                  <input id="cfg-jumuah-time" type="time" />
+                </label>
+                <label class="field">
+                  <span>Adhan Alert (sec)</span>
+                  <input id="cfg-adhan-duration" type="number" min="10" max="300" />
+                </label>
+                <label class="field">
+                  <span>Screensaver (min)</span>
+                  <input id="cfg-screensaver-mins" type="number" min="1" max="20" />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Adhan Audio (.mp3 / .wav) &amp; Announcement Ticker</h3>
+              <div class="audio-controls">
+                <label class="btn-primary file-btn">
+                  Upload Adhan Audio
+                  <input id="cfg-audio-upload" type="file" accept=".mp3,.wav,audio/*" hidden />
+                </label>
+                <button id="btn-test-audio" class="btn-secondary" type="button">Test Audio</button>
+                <button id="btn-stop-audio" class="btn-secondary" type="button">Stop</button>
+                <button id="btn-clear-audio" class="btn-danger" type="button">Reset to Chime</button>
+              </div>
+              <div id="audio-status-label" class="feedback-line">Using: Built-in Harmonic Chime</div>
+
+              <label class="field mt-sm">
+                <span>Scrolling Announcement Ticker Text (Malayalam / English / Arabic)</span>
+                <textarea id="cfg-ticker-text" rows="3"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 3: DEMO / STATE TESTER -->
+          <div id="tab-demo" class="tab-pane">
+            <div class="form-section">
+              <h3>State Machine On-Demand Tester</h3>
+              <p class="help-text">Preview any automated prayer transition immediately without waiting for the real clock.</p>
+              <label class="field">
+                <span>Target Prayer for Simulation</span>
+                <select id="demo-prayer-select">
+                  <option value="fajr">Fajr (الفجر / സുബഹി)</option>
+                  <option value="dhuhr">Dhuhr (الظهر / ളുഹർ)</option>
+                  <option value="asr">Asr (العصر / അസർ)</option>
+                  <option value="maghrib">Maghrib (المغرب / മഗ്‌രിബ്)</option>
+                  <option value="isha">Isha (العشاء / ഇശാ)</option>
+                </select>
+              </label>
+
+              <div class="demo-btn-grid">
+                <button id="demo-btn-normal" class="btn-primary" type="button">1. Normal Live Mode</button>
+                <button id="demo-btn-adhan" class="btn-accent" type="button">2. Adhan Alert Overlay</button>
+                <button id="demo-btn-iqamah-mins" class="btn-accent" type="button">3. Iqamah Countdown (27 mins)</button>
+                <button id="demo-btn-iqamah-secs" class="btn-accent" type="button">4. Iqamah Final 60 Seconds</button>
+                <button id="demo-btn-saf" class="btn-success" type="button">5. Saf Alignment Screen (20s)</button>
+                <button id="demo-btn-screensaver" class="btn-secondary" type="button">6. Dimmed Prayer Screensaver</button>
+              </div>
+              <div id="demo-active-status" class="feedback-line mt-sm">Current Mode: LIVE SYSTEM CLOCK</div>
+            </div>
+          </div>
+
+          <!-- TAB 4: WINDOWS KIOSK SETUP -->
+          <div id="tab-kiosk" class="tab-pane">
+            <div class="form-section">
+              <h3>Electron Windows Portrait Kiosk Setup</h3>
+              <p class="help-text">Ready-to-copy files (also included in this project) for borderless 9:16 startup kiosk mode with <code>alwaysOnTop</code>, hidden cursor, and <code>powerSaveBlocker</code>.</p>
+
+              <div class="code-block-header">
+                <span>package.json</span>
+                <button class="btn-secondary btn-xs copy-code-btn" data-copy-target="kiosk-code-pkg" type="button">Copy</button>
+              </div>
+              <pre id="kiosk-code-pkg" class="code-pre"></pre>
+
+              <div class="code-block-header mt-sm">
+                <span>electron/main.js</span>
+                <button class="btn-secondary btn-xs copy-code-btn" data-copy-target="kiosk-code-main" type="button">Copy</button>
+              </div>
+              <pre id="kiosk-code-main" class="code-pre"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <button id="btn-reset-defaults" class="btn-danger" type="button">Reset All Defaults</button>
+          <button id="btn-save-close" class="btn-primary" type="button">Done &amp; Return to Dashboard</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script defer src="js/prayer-engine.js"></script>
+  <script defer src="js/location-weather.js"></script>
+  <script defer src="js/audio-storage.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

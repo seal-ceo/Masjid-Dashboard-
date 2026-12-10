@@ -1,0 +1,28 @@
+{
+  "name": "masjid-prayer-kiosk",
+  "version": "2.4.0",
+  "description": "9:16 Portrait Digital Masjid Prayer Time Dashboard Kiosk for Windows",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test:engine": "node tests/verify-engine.js",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "org.masjid.prayer.kiosk",
+    "productName": "Masjid Prayer Kiosk",
+    "win": {
+      "target": "nsis"
+    },
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "electron/**/*"
+    ]
+  }
+}
